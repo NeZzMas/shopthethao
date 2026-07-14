@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "606114816948",
+    "project_id": "shop-the-thao",
+    "storage_bucket": "shop-the-thao.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:606114816948:android:ddab940f43c3da059788e1",
+        "android_client_info": {
+          "package_name": "com.example.sport_shop_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCb1RoZwNMA_Sj42KVNFrbV6yiVPcf137s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
