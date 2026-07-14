@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/app_user.dart';
 import '../repositories/mock_order_repository.dart';
-import '../repositories/mock_product_repository.dart';
+import '../repositories/firestore_product_repository.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/cart_view_model.dart';
 import '../viewmodels/order_view_model.dart';
@@ -59,7 +59,7 @@ class _MainLayoutState extends State<MainLayout> {
     _currentUser = widget.user;
 
     _productViewModel = ProductViewModel(
-      MockProductRepository(),
+      FirestoreProductRepository(),
     );
 
     _cartViewModel = CartViewModel();
@@ -67,6 +67,8 @@ class _MainLayoutState extends State<MainLayout> {
     _orderViewModel = OrderViewModel(
       MockOrderRepository(),
     );
+
+    _productViewModel.loadProducts();
   }
 
   @override

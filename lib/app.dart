@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'repositories/mock_auth_repository.dart';
+import 'repositories/firebase_auth_repository.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_layout.dart';
 import 'viewmodels/auth_view_model.dart';
@@ -22,7 +22,7 @@ class _SportShopAppState extends State<SportShopApp> {
     super.initState();
 
     _authViewModel = AuthViewModel(
-      MockAuthRepository(),
+      FirebaseAuthRepository(),
     );
   }
 
