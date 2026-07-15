@@ -62,6 +62,25 @@ class CategoryScreen extends StatelessWidget {
     return count;
   }
 
+  String? _getCategoryImageUrl(String category) {
+    for (final Product product
+        in productViewModel.products) {
+      final bool isCorrectCategory =
+          product.category == category;
+
+      final bool hasImage =
+          product.imageUrl.trim().isNotEmpty;
+
+      if (isCorrectCategory &&
+          product.isActive &&
+          hasImage) {
+        return product.imageUrl.trim();
+      }
+    }
+
+    return null;
+  }
+
   void _selectCategory(String category) {
     productViewModel.filterByCategory(category);
     onCategorySelected(category);
@@ -89,17 +108,17 @@ class CategoryScreen extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               int columnCount = 2;
-              double cardHeight = 175;
+              double cardHeight = 220;
 
               if (constraints.maxWidth >= 1100) {
                 columnCount = 5;
-                cardHeight = 185;
+                cardHeight = 230;
               } else if (constraints.maxWidth >= 850) {
                 columnCount = 4;
-                cardHeight = 180;
+                cardHeight = 225;
               } else if (constraints.maxWidth >= 600) {
                 columnCount = 3;
-                cardHeight = 175;
+                cardHeight = 220;
               }
 
               return GridView.builder(
@@ -112,9 +131,6 @@ class CategoryScreen extends StatelessWidget {
                   crossAxisCount: columnCount,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
-
-                  // Dùng chiều cao cố định để tránh
-                  // lỗi BOTTOM OVERFLOWED trên điện thoại.
                   mainAxisExtent: cardHeight,
                 ),
                 itemBuilder: (context, index) {
@@ -124,10 +140,16 @@ class CategoryScreen extends StatelessWidget {
                   final int productCount =
                       _countProducts(category.name);
 
+                  final String? imageUrl =
+                      _getCategoryImageUrl(
+                    category.name,
+                  );
+
                   return _buildCategoryCard(
                     context: context,
                     category: category,
                     productCount: productCount,
+                    imageUrl: imageUrl,
                   );
                 },
               );
@@ -142,68 +164,182 @@ class CategoryScreen extends StatelessWidget {
     required BuildContext context,
     required _CategoryData category,
     required int productCount,
+    required String? imageUrl,
   }) {
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 1,
+      elevation: 2,
       child: InkWell(
         onTap: () {
           _selectCategory(category.name);
         },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  category.icon,
-                  size: 34,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary,
-                ),
-              ),
-              const SizedBox(height: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildCategoryImage(
+                    context: context,
+                    category: category,
+                    imageUrl: imageUrl,
+                  ),
 
-              Text(
-                category.name,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(
+                          0.6,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        category.icon,
+                        size: 24,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 5),
+            ),
 
-              Text(
-                productCount > 0
-                    ? '$productCount sản phẩm'
-                    : 'Chưa có sản phẩm',
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: productCount > 0
-                      ? Colors.grey.shade700
-                      : Colors.grey,
-                ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    category.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 15,
+                        color: Colors.grey.shade700,
+                      ),
+                      const SizedBox(width: 5),
+
+                      Expanded(
+                        child: Text(
+                          productCount > 0
+                              ? '$productCount sản phẩm'
+                              : 'Chưa có sản phẩm',
+                          maxLines: 1,
+                          overflow:
+                              TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: productCount > 0
+                                ? Colors.grey.shade700
+                                : Colors.grey,
+                          ),
+                        ),
+                      ),
+
+                      const Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryImage({
+    required BuildContext context,
+    required _CategoryData category,
+    required String? imageUrl,
+  }) {
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return _buildFallbackImage(
+        context: context,
+        category: category,
+      );
+    }
+
+    return Image.network(
+      imageUrl,
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (
+        BuildContext context,
+        Widget child,
+        ImageChunkEvent? loadingProgress,
+      ) {
+        if (loadingProgress == null) {
+          return child;
+        }
+
+        final int? totalBytes =
+            loadingProgress.expectedTotalBytes;
+
+        final double? progress = totalBytes == null
+            ? null
+            : loadingProgress.cumulativeBytesLoaded /
+                totalBytes;
+
+        return Container(
+          color: Theme.of(context)
+              .colorScheme
+              .primaryContainer,
+          alignment: Alignment.center,
+          child: CircularProgressIndicator(
+            value: progress,
+          ),
+        );
+      },
+      errorBuilder: (
+        BuildContext context,
+        Object error,
+        StackTrace? stackTrace,
+      ) {
+        return _buildFallbackImage(
+          context: context,
+          category: category,
+        );
+      },
+    );
+  }
+
+  Widget _buildFallbackImage({
+    required BuildContext context,
+    required _CategoryData category,
+  }) {
+    return Container(
+      color: Theme.of(context)
+          .colorScheme
+          .primaryContainer,
+      alignment: Alignment.center,
+      child: Icon(
+        category.icon,
+        size: 65,
+        color: Theme.of(context)
+            .colorScheme
+            .primary,
       ),
     );
   }
@@ -230,9 +366,14 @@ class CategoryScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             ElevatedButton.icon(
-              onPressed: productViewModel.loadProducts,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              onPressed:
+                  productViewModel.loadProducts,
+              icon: const Icon(
+                Icons.refresh,
+              ),
+              label: const Text(
+                'Thử lại',
+              ),
             ),
           ],
         ),

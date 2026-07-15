@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/cart_item.dart';
+import '../models/product.dart';
 import '../viewmodels/cart_view_model.dart';
 import '../viewmodels/order_view_model.dart';
 import 'checkout_screen.dart';
@@ -35,10 +36,41 @@ class CartScreen extends StatelessWidget {
     return '${result.toString()} đ';
   }
 
+  IconData _getProductIcon(String category) {
+    switch (category) {
+      case 'Bóng đá':
+        return Icons.sports_soccer;
+
+      case 'Bóng rổ':
+        return Icons.sports_basketball;
+
+      case 'Cầu lông':
+        return Icons.sports_tennis;
+
+      case 'Chạy bộ':
+        return Icons.directions_run;
+
+      case 'Gym':
+        return Icons.fitness_center;
+
+      case 'Bơi lội':
+        return Icons.pool;
+
+      case 'Quần áo':
+        return Icons.checkroom;
+
+      case 'Giày thể thao':
+        return Icons.hiking;
+
+      default:
+        return Icons.sports;
+    }
+  }
+
   Future<void> _confirmRemoveItem(
-      BuildContext context,
-      CartItem item,
-      ) async {
+    BuildContext context,
+    CartItem item,
+  ) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -46,7 +78,7 @@ class CartScreen extends StatelessWidget {
           title: const Text('Xóa sản phẩm'),
           content: Text(
             'Bạn có chắc chắn muốn xóa '
-                '"${item.product.name}" khỏi giỏ hàng không?',
+            '"${item.product.name}" khỏi giỏ hàng không?',
           ),
           actions: [
             TextButton(
@@ -72,8 +104,8 @@ class CartScreen extends StatelessWidget {
   }
 
   Future<void> _confirmClearCart(
-      BuildContext context,
-      ) async {
+    BuildContext context,
+  ) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -81,7 +113,7 @@ class CartScreen extends StatelessWidget {
           title: const Text('Xóa toàn bộ giỏ hàng'),
           content: const Text(
             'Bạn có chắc chắn muốn xóa tất cả sản phẩm '
-                'trong giỏ hàng không?',
+            'trong giỏ hàng không?',
           ),
           actions: [
             TextButton(
@@ -130,37 +162,6 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  IconData _getProductIcon(String category) {
-    switch (category) {
-      case 'Bóng đá':
-        return Icons.sports_soccer;
-
-      case 'Bóng rổ':
-        return Icons.sports_basketball;
-
-      case 'Cầu lông':
-        return Icons.sports_tennis;
-
-      case 'Chạy bộ':
-        return Icons.directions_run;
-
-      case 'Gym':
-        return Icons.fitness_center;
-
-      case 'Bơi lội':
-        return Icons.pool;
-
-      case 'Quần áo':
-        return Icons.checkroom;
-
-      case 'Giày thể thao':
-        return Icons.hiking;
-
-      default:
-        return Icons.sports;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -193,7 +194,7 @@ class CartScreen extends StatelessWidget {
                     },
                     itemBuilder: (context, index) {
                       final CartItem item =
-                      viewModel.items[index];
+                          viewModel.items[index];
 
                       return _buildCartItem(
                         context,
@@ -234,7 +235,6 @@ class CartScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-
             const Text(
               'Hãy thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm.',
               textAlign: TextAlign.center,
@@ -289,19 +289,23 @@ class CartScreen extends StatelessWidget {
   }
 
   Widget _buildCartItem(
-      BuildContext context,
-      CartItem item,
-      ) {
+    BuildContext context,
+    CartItem item,
+  ) {
     final List<String> options = [];
 
     if (item.selectedSize != null &&
         item.selectedSize!.isNotEmpty) {
-      options.add('Kích thước: ${item.selectedSize}');
+      options.add(
+        'Kích thước: ${item.selectedSize}',
+      );
     }
 
     if (item.selectedColor != null &&
         item.selectedColor!.isNotEmpty) {
-      options.add('Màu: ${item.selectedColor}');
+      options.add(
+        'Màu: ${item.selectedColor}',
+      );
     }
 
     return Card(
@@ -311,44 +315,31 @@ class CartScreen extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 85,
-              height: 85,
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                _getProductIcon(
-                  item.product.category,
-                ),
-                size: 42,
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary,
-              ),
+            _buildProductImage(
+              context,
+              item.product,
             ),
             const SizedBox(width: 12),
 
             Expanded(
               child: Column(
                 crossAxisAlignment:
-                CrossAxisAlignment.start,
+                    CrossAxisAlignment.start,
                 children: [
                   Row(
                     crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                        CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Text(
                           item.product.name,
                           maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          overflow:
+                              TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 17,
-                            fontWeight: FontWeight.bold,
+                            fontWeight:
+                                FontWeight.bold,
                           ),
                         ),
                       ),
@@ -378,6 +369,7 @@ class CartScreen extends StatelessWidget {
 
                   if (options.isNotEmpty) ...[
                     const SizedBox(height: 5),
+
                     Text(
                       options.join(' • '),
                       style: TextStyle(
@@ -392,7 +384,7 @@ class CartScreen extends StatelessWidget {
                     spacing: 14,
                     runSpacing: 10,
                     crossAxisAlignment:
-                    WrapCrossAlignment.center,
+                        WrapCrossAlignment.center,
                     children: [
                       Text(
                         _formatPrice(
@@ -400,7 +392,8 @@ class CartScreen extends StatelessWidget {
                         ),
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          fontWeight:
+                              FontWeight.bold,
                           color: Theme.of(context)
                               .colorScheme
                               .primary,
@@ -415,6 +408,97 @@ class CartScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProductImage(
+    BuildContext context,
+    Product product,
+  ) {
+    final String imageUrl =
+        product.imageUrl.trim();
+
+    return Container(
+      width: 105,
+      height: 105,
+      decoration: BoxDecoration(
+        color: Theme.of(context)
+            .colorScheme
+            .primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: imageUrl.isEmpty
+          ? _buildFallbackImage(
+              context,
+              product,
+            )
+          : Image.network(
+              imageUrl,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              loadingBuilder: (
+                BuildContext context,
+                Widget child,
+                ImageChunkEvent? loadingProgress,
+              ) {
+                if (loadingProgress == null) {
+                  return child;
+                }
+
+                final int? totalBytes =
+                    loadingProgress
+                        .expectedTotalBytes;
+
+                final double? progress =
+                    totalBytes == null
+                        ? null
+                        : loadingProgress
+                                .cumulativeBytesLoaded /
+                            totalBytes;
+
+                return Center(
+                  child: CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 2,
+                  ),
+                );
+              },
+              errorBuilder: (
+                BuildContext context,
+                Object error,
+                StackTrace? stackTrace,
+              ) {
+                return _buildFallbackImage(
+                  context,
+                  product,
+                );
+              },
+            ),
+    );
+  }
+
+  Widget _buildFallbackImage(
+    BuildContext context,
+    Product product,
+  ) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: Theme.of(context)
+          .colorScheme
+          .primaryContainer,
+      alignment: Alignment.center,
+      child: Icon(
+        _getProductIcon(
+          product.category,
+        ),
+        size: 45,
+        color: Theme.of(context)
+            .colorScheme
+            .primary,
       ),
     );
   }
@@ -456,11 +540,14 @@ class CartScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Tăng số lượng',
             visualDensity: VisualDensity.compact,
-            onPressed: item.quantity >= item.product.stock
-                ? null
-                : () {
-              viewModel.increaseQuantity(item);
-            },
+            onPressed:
+                item.quantity >= item.product.stock
+                    ? null
+                    : () {
+                        viewModel.increaseQuantity(
+                          item,
+                        );
+                      },
             icon: const Icon(
               Icons.add,
               size: 19,

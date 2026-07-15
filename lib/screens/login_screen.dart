@@ -140,24 +140,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _useCustomerAccount() {
-    setState(() {
-      _emailController.text =
-      'customer@sportshop.vn';
-
-      _passwordController.text = '123456';
-    });
-  }
-
-  void _useAdminAccount() {
-    setState(() {
-      _emailController.text =
-      'admin@sportshop.vn';
-
-      _passwordController.text = '123456';
-    });
-  }
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -385,87 +367,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 FontWeight.bold,
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-
-                        const Row(
-                          children: [
-                            Expanded(
-                              child: Divider(),
-                            ),
-                            Padding(
-                              padding:
-                              EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Text(
-                                'Tài khoản dùng thử',
-                                style: TextStyle(
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Divider(),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        Card(
-                          child: Column(
-                            children: [
-                              ListTile(
-                                leading:
-                                const CircleAvatar(
-                                  child: Icon(
-                                    Icons.person_outline,
-                                  ),
-                                ),
-                                title: const Text(
-                                  'Tài khoản khách hàng',
-                                ),
-                                subtitle: const Text(
-                                  'customer@sportshop.vn\n'
-                                      'Mật khẩu: 123456',
-                                ),
-                                isThreeLine: true,
-                                trailing: const Icon(
-                                  Icons.chevron_right,
-                                ),
-                                onTap: widget
-                                    .viewModel.isLoading
-                                    ? null
-                                    : _useCustomerAccount,
-                              ),
-                              const Divider(height: 1),
-
-                              ListTile(
-                                leading:
-                                const CircleAvatar(
-                                  child: Icon(
-                                    Icons
-                                        .admin_panel_settings_outlined,
-                                  ),
-                                ),
-                                title: const Text(
-                                  'Tài khoản quản trị',
-                                ),
-                                subtitle: const Text(
-                                  'admin@sportshop.vn\n'
-                                      'Mật khẩu: 123456',
-                                ),
-                                isThreeLine: true,
-                                trailing: const Icon(
-                                  Icons.chevron_right,
-                                ),
-                                onTap: widget
-                                    .viewModel.isLoading
-                                    ? null
-                                    : _useAdminAccount,
-                              ),
-                            ],
                           ),
                         ),
                       ],

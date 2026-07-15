@@ -79,7 +79,8 @@ class _AdminProductScreenState
   }
 
   Future<void> _openAddProduct() async {
-    final bool? saved = await Navigator.of(context).push<bool>(
+    final bool? saved =
+        await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (context) {
           return ProductFormScreen(
@@ -105,9 +106,10 @@ class _AdminProductScreenState
   }
 
   Future<void> _openEditProduct(
-      Product product,
-      ) async {
-    final bool? saved = await Navigator.of(context).push<bool>(
+    Product product,
+  ) async {
+    final bool? saved =
+        await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (context) {
           return ProductFormScreen(
@@ -134,9 +136,10 @@ class _AdminProductScreenState
   }
 
   Future<void> _confirmDeleteProduct(
-      Product product,
-      ) async {
-    final bool? confirmed = await showDialog<bool>(
+    Product product,
+  ) async {
+    final bool? confirmed =
+        await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
@@ -145,20 +148,24 @@ class _AdminProductScreenState
           ),
           content: Text(
             'Bạn có chắc chắn muốn xóa '
-                '"${product.name}" không?',
+            '"${product.name}" không?',
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('Không'),
+              child: const Text(
+                'Không',
+              ),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              child: const Text('Xóa'),
+              child: const Text(
+                'Xóa',
+              ),
             ),
           ],
         );
@@ -170,7 +177,7 @@ class _AdminProductScreenState
     }
 
     final bool success =
-    await widget.viewModel.deleteProduct(
+        await widget.viewModel.deleteProduct(
       product.id,
     );
 
@@ -210,7 +217,8 @@ class _AdminProductScreenState
             ),
             centerTitle: true,
           ),
-          floatingActionButton: FloatingActionButton.extended(
+          floatingActionButton:
+              FloatingActionButton.extended(
             onPressed: widget.viewModel.isLoading
                 ? null
                 : _openAddProduct,
@@ -237,34 +245,7 @@ class _AdminProductScreenState
 
     if (widget.viewModel.errorMessage != null &&
         widget.viewModel.products.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 70,
-                color: Colors.red,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widget.viewModel.errorMessage!,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed:
-                widget.viewModel.loadProducts,
-                child: const Text(
-                  'Thử lại',
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+      return _buildErrorState();
     }
 
     final List<Product> products =
@@ -273,7 +254,8 @@ class _AdminProductScreenState
     if (products.isEmpty) {
       return const Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment:
+              MainAxisAlignment.center,
           children: [
             Icon(
               Icons.inventory_2_outlined,
@@ -286,7 +268,7 @@ class _AdminProductScreenState
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-              ),
+                ),
             ),
             SizedBox(height: 8),
             Text(
@@ -311,139 +293,254 @@ class _AdminProductScreenState
           return const SizedBox(height: 12);
         },
         itemBuilder: (context, index) {
-          final Product product = products[index];
+          final Product product =
+              products[index];
 
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
+          return _buildProductCard(product);
+        },
+      ),
+    );
+  }
+
+  Widget _buildProductCard(Product product) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            _buildProductImage(product),
+            const SizedBox(width: 12),
+
+            Expanded(
+              child: Column(
                 crossAxisAlignment:
-                CrossAxisAlignment.start,
+                    CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primaryContainer,
-                      borderRadius:
-                      BorderRadius.circular(12),
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow:
+                        TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: Icon(
-                      _getProductIcon(
-                        product.category,
-                      ),
-                      size: 45,
+                  ),
+                  const SizedBox(height: 6),
+
+                  Text(
+                    'Danh mục: ${product.category}',
+                    maxLines: 1,
+                    overflow:
+                        TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+
+                  Text(
+                    'Giá: ${_formatPrice(product.price)}',
+                    style: TextStyle(
                       color: Theme.of(context)
                           .colorScheme
                           .primary,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(height: 4),
 
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          product.name,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-
-                        Text(
-                          'Danh mục: ${product.category}',
-                        ),
-                        const SizedBox(height: 4),
-
-                        Text(
-                          'Giá: ${_formatPrice(product.price)}',
-                          style: TextStyle(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-
-                        Text(
-                          'Tồn kho: ${product.stock}',
-                        ),
-                        const SizedBox(height: 8),
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: product.isActive
-                                ? Colors.green.shade100
-                                : Colors.grey.shade300,
-                            borderRadius:
-                            BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            product.isActive
-                                ? 'Đang hiển thị'
-                                : 'Đang ẩn',
-                            style: TextStyle(
-                              color: product.isActive
-                                  ? Colors.green.shade900
-                                  : Colors.grey.shade800,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  Text(
+                    'Tồn kho: ${product.stock}',
                   ),
+                  const SizedBox(height: 8),
 
-                  Column(
-                    children: [
-                      IconButton(
-                        tooltip: 'Sửa sản phẩm',
-                        onPressed:
-                        widget.viewModel.isLoading
-                            ? null
-                            : () {
-                          _openEditProduct(
-                            product,
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          color: Colors.blue,
-                        ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: product.isActive
+                          ? Colors.green.shade100
+                          : Colors.grey.shade300,
+                      borderRadius:
+                          BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      product.isActive
+                          ? 'Đang hiển thị'
+                          : 'Đang ẩn',
+                      style: TextStyle(
+                        color: product.isActive
+                            ? Colors.green.shade900
+                            : Colors.grey.shade800,
+                        fontWeight: FontWeight.bold,
                       ),
-                      IconButton(
-                        tooltip: 'Xóa sản phẩm',
-                        onPressed:
-                        widget.viewModel.isLoading
-                            ? null
-                            : () {
-                          _confirmDeleteProduct(
-                            product,
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: Colors.red,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
             ),
-          );
-        },
+
+            Column(
+              children: [
+                IconButton(
+                  tooltip: 'Sửa sản phẩm',
+                  onPressed:
+                      widget.viewModel.isLoading
+                          ? null
+                          : () {
+                              _openEditProduct(
+                                product,
+                              );
+                            },
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: Colors.blue,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Xóa sản phẩm',
+                  onPressed:
+                      widget.viewModel.isLoading
+                          ? null
+                          : () {
+                              _confirmDeleteProduct(
+                                product,
+                              );
+                            },
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductImage(Product product) {
+    final String imageUrl =
+        product.imageUrl.trim();
+
+    return Container(
+      width: 95,
+      height: 110,
+      decoration: BoxDecoration(
+        color: Theme.of(context)
+            .colorScheme
+            .primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: imageUrl.isEmpty
+          ? _buildFallbackImage(product)
+          : Image.network(
+              imageUrl,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              loadingBuilder: (
+                BuildContext context,
+                Widget child,
+                ImageChunkEvent? loadingProgress,
+              ) {
+                if (loadingProgress == null) {
+                  return child;
+                }
+
+                final int? totalBytes =
+                    loadingProgress
+                        .expectedTotalBytes;
+
+                final double? progress =
+                    totalBytes == null
+                        ? null
+                        : loadingProgress
+                                .cumulativeBytesLoaded /
+                            totalBytes;
+
+                return Center(
+                  child:
+                  CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 2,
+                  ),
+                );
+              },
+              errorBuilder: (
+                BuildContext context,
+                Object error,
+                StackTrace? stackTrace,
+              ) {
+                return _buildFallbackImage(
+                  product,
+                );
+              },
+            ),
+    );
+  }
+
+  Widget _buildFallbackImage(
+    Product product,
+  ) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: Theme.of(context)
+          .colorScheme
+          .primaryContainer,
+      alignment: Alignment.center,
+      child: Icon(
+        _getProductIcon(
+          product.category,
+        ),
+        size: 45,
+        color: Theme.of(context)
+            .colorScheme
+            .primary,
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 70,
+              color: Colors.red,
+            ),
+            const SizedBox(height: 16),
+
+            Text(
+              widget.viewModel.errorMessage ??
+                  'Không thể tải sản phẩm',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+
+            ElevatedButton.icon(
+              onPressed:
+                  widget.viewModel.loadProducts,
+              icon: const Icon(
+                Icons.refresh,
+              ),
+              label: const Text(
+                'Thử lại',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

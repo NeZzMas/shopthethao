@@ -30,6 +30,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final TextEditingController _stockController;
   late final TextEditingController _sizesController;
   late final TextEditingController _colorsController;
+  late final TextEditingController _imageUrlController;
 
   String _selectedCategory = 'Bóng đá';
   bool _isActive = true;
@@ -75,6 +76,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     _colorsController = TextEditingController(
       text: product?.colors.join(', ') ?? '',
+    );
+
+    _imageUrlController = TextEditingController(
+      text: product?.imageUrl ?? '',
     );
 
     _selectedCategory =
@@ -139,7 +144,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       price: double.parse(_priceController.text.trim()),
       stock: int.parse(_stockController.text.trim()),
       category: _selectedCategory,
-      imageUrl: widget.product?.imageUrl ?? '',
+      imageUrl: _imageUrlController.text.trim(),
       sizes: _splitValues(_sizesController.text),
       colors: _splitValues(_colorsController.text),
       isActive: _isActive,
@@ -179,6 +184,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _stockController.dispose();
     _sizesController.dispose();
     _colorsController.dispose();
+    _imageUrlController.dispose();
 
     super.dispose();
   }
@@ -299,6 +305,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                             _selectedCategory = value;
                           });
                         },
+                      ),
+                      const SizedBox(height: 16),
+
+                      TextFormField(
+                        controller: _imageUrlController,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Link ảnh sản phẩm',
+                          hintText: 'https://...',
+                          prefixIcon: Icon(
+                            Icons.image_outlined,
+                          ),
+                          border: OutlineInputBorder(),
+                        ),
                       ),
                       const SizedBox(height: 16),
 

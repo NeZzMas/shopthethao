@@ -349,15 +349,36 @@ class _ProductScreenState extends State<ProductScreen> {
                     .primaryContainer,
                 child: Stack(
                   children: [
-                    Center(
-                      child: Icon(
-                        _getProductIcon(
-                          product.category,
+                    Positioned.fill(
+                      child: product.imageUrl.isEmpty
+                          ? Center(
+                        child: Icon(
+                          _getProductIcon(
+                            product.category,
+                          ),
+                          size: 70,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary,
                         ),
-                        size: 70,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary,
+                      )
+                          : Image.network(
+                        product.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder:
+                            (context, error, stackTrace) {
+                          return Center(
+                            child: Icon(
+                              _getProductIcon(
+                                product.category,
+                              ),
+                              size: 70,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primary,
+                            ),
+                          );
+                        },
                       ),
                     ),
 

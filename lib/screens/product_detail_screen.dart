@@ -19,7 +19,8 @@ class ProductDetailScreen extends StatefulWidget {
   }
 }
 
-class _ProductDetailScreenState extends State<ProductDetailScreen> {
+class _ProductDetailScreenState
+    extends State<ProductDetailScreen> {
   String? _selectedSize;
   String? _selectedColor;
   int _quantity = 1;
@@ -41,11 +42,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   String _formatPrice(double price) {
     final String number = price.toStringAsFixed(0);
-    final String reversed = number.split('').reversed.join();
+    final String reversed =
+        number.split('').reversed.join();
 
     final List<String> groups = [];
 
-    for (int index = 0; index < reversed.length; index += 3) {
+    for (
+      int index = 0;
+      index < reversed.length;
+      index += 3
+    ) {
       final int end = index + 3 < reversed.length
           ? index + 3
           : reversed.length;
@@ -57,8 +63,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     final String result = groups
         .map(
-          (group) => group.split('').reversed.join(),
-    )
+          (group) =>
+              group.split('').reversed.join(),
+        )
         .toList()
         .reversed
         .join('.');
@@ -88,6 +95,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
       case 'Bơi lội':
         return Icons.pool;
+
+      case 'Giày thể thao':
+        return Icons.hiking;
 
       default:
         return Icons.sports;
@@ -123,7 +133,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _addToCart() {
-    final CartViewModel? cartViewModel = widget.cartViewModel;
+    final CartViewModel? cartViewModel =
+        widget.cartViewModel;
 
     if (cartViewModel == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -153,6 +164,75 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
+  Widget _buildProductImage() {
+    final String imageUrl =
+        product.imageUrl.trim();
+
+    if (imageUrl.isEmpty) {
+      return _buildFallbackImage();
+    }
+
+    return Image.network(
+      imageUrl,
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.contain,
+      loadingBuilder: (
+        BuildContext context,
+        Widget child,
+        ImageChunkEvent? loadingProgress,
+      ) {
+        if (loadingProgress == null) {
+          return child;
+        }
+
+        final int? totalBytes =
+            loadingProgress.expectedTotalBytes;
+
+        final double? progress = totalBytes == null
+            ? null
+            : loadingProgress
+                    .cumulativeBytesLoaded /
+                totalBytes;
+
+        return Container(
+          color: Theme.of(context)
+              .colorScheme
+              .primaryContainer,
+          alignment: Alignment.center,
+          child: CircularProgressIndicator(
+            value: progress,
+          ),
+        );
+      },
+      errorBuilder: (
+        BuildContext context,
+        Object error,
+        StackTrace? stackTrace,
+      ) {
+        return _buildFallbackImage();
+      },
+    );
+  }
+
+  Widget _buildFallbackImage() {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: Theme.of(context)
+          .colorScheme
+          .primaryContainer,
+      alignment: Alignment.center,
+      child: Icon(
+        _getProductIcon(product.category),
+        size: 120,
+        color: Theme.of(context)
+            .colorScheme
+            .primary,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -170,24 +250,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               maxWidth: 700,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
               children: [
                 Container(
                   width: double.infinity,
-                  height: 260,
+                  height: 320,
                   decoration: BoxDecoration(
                     color: Theme.of(context)
                         .colorScheme
                         .primaryContainer,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius:
+                        BorderRadius.circular(20),
                   ),
-                  child: Icon(
-                    _getProductIcon(product.category),
-                    size: 120,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary,
-                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: _buildProductImage(),
                 ),
                 const SizedBox(height: 24),
 
@@ -200,14 +277,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 const SizedBox(height: 8),
 
-                Text(
-                  product.category,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
+                    borderRadius:
+                        BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    product.category,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
 
                 Text(
                   _formatPrice(product.price),
@@ -221,17 +314,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                Text(
-                  product.isInStock
-                      ? 'Còn ${product.stock} sản phẩm'
-                      : 'Sản phẩm đã hết hàng',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: product.isInStock
-                        ? Colors.green
-                        : Colors.red,
-                  ),
+                Row(
+                  children: [
+                    Icon(
+                      product.isInStock
+                          ? Icons
+                              .check_circle_outline
+                          : Icons.cancel_outlined,
+                      color: product.isInStock
+                          ? Colors.green
+                          : Colors.red,
+                    ),
+                    const SizedBox(width: 8),
+
+                    Text(
+                      product.isInStock
+                          ? 'Còn ${product.stock} sản phẩm'
+                          : 'Sản phẩm đã hết hàng',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: product.isInStock
+                            ? Colors.green
+                            : Colors.red,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 24),
 
@@ -245,8 +353,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 const SizedBox(height: 8),
 
                 Text(
-                  product.description,
-                  style: const TextStyle(
+                  product.description.isNotEmpty
+                      ? product.description
+                      : 'Chưa có mô tả cho sản phẩm này.',
+                      style: const TextStyle(
                     fontSize: 16,
                     height: 1.5,
                   ),
@@ -254,6 +364,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                 if (product.sizes.isNotEmpty) ...[
                   const SizedBox(height: 24),
+
                   const Text(
                     'Kích thước',
                     style: TextStyle(
@@ -266,10 +377,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
-                    children: product.sizes.map((size) {
+                    children:
+                        product.sizes.map((size) {
                       return ChoiceChip(
                         label: Text(size),
-                        selected: _selectedSize == size,
+                        selected:
+                            _selectedSize == size,
                         onSelected: (selected) {
                           if (!selected) {
                             return;
@@ -286,6 +399,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                 if (product.colors.isNotEmpty) ...[
                   const SizedBox(height: 24),
+
                   const Text(
                     'Màu sắc',
                     style: TextStyle(
@@ -298,10 +412,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
-                    children: product.colors.map((color) {
+                    children:
+                        product.colors.map((color) {
                       return ChoiceChip(
                         label: Text(color),
-                        selected: _selectedColor == color,
+                        selected:
+                            _selectedColor == color,
                         onSelected: (selected) {
                           if (!selected) {
                             return;
@@ -330,25 +446,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 Row(
                   children: [
                     IconButton.filledTonal(
-                      onPressed: _decreaseQuantity,
+                      onPressed: product.isInStock
+                          ? _decreaseQuantity
+                          : null,
                       icon: const Icon(
                         Icons.remove,
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(
+                      padding:
+                          const EdgeInsets.symmetric(
                         horizontal: 20,
                       ),
                       child: Text(
                         '$_quantity',
                         style: const TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                          fontWeight:
+                              FontWeight.bold,
                         ),
                       ),
                     ),
                     IconButton.filledTonal(
-                      onPressed: _increaseQuantity,
+                      onPressed: product.isInStock
+                          ? _increaseQuantity
+                          : null,
                       icon: const Icon(
                         Icons.add,
                       ),
@@ -367,9 +489,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     icon: const Icon(
                       Icons.add_shopping_cart,
                     ),
-                    label: const Text(
-                      'THÊM VÀO GIỎ HÀNG',
-                      style: TextStyle(
+                    label: Text(
+                      product.isInStock
+                          ? 'THÊM VÀO GIỎ HÀNG'
+                          : 'SẢN PHẨM ĐÃ HẾT HÀNG',
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
